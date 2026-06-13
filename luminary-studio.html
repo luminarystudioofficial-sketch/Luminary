@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Luminary Studio — Bespoke Web Experiences</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --void:    #060608;
+  --deep:    #0c0c10;
+  --surface: #111116;
+  --panel:   #16161d;
+  --gold:    #c9a84c;
+  --gold2:   #e8cc7a;
+  --gold3:   #f5e6b8;
+  --plat:    #d0d4e0;
+  --smoke:   #7a7d8a;
+  --white:   #f2f0eb;
+  --line:    rgba(201,168,76,0.15);
+}
+
+html{scroll-behavior:smooth}
+body{background:var(--void);color:var(--plat);font-family:'Outfit',sans-serif;overflow-x:hidden;cursor:none}
+
+/* ── CUSTOM CURSOR ── */
+#cursor{
+  position:fixed;width:10px;height:10px;
+  background:var(--gold);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transition:transform .15s ease;
+  mix-blend-mode:difference;
+}
+#cursor-ring{
+  position:fixed;width:36px;height:36px;
+  border:1px solid rgba(201,168,76,.5);border-radius:50%;
+  pointer-events:none;z-index:9998;
+  transition:all .12s ease;
+}
+body:has(a:hover) #cursor-ring,
+body:has(button:hover) #cursor-ring{transform:scale(2.2);border-color:var(--gold)}
+
+/* ── CANVAS ── */
+#bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.6rem 6vw;
+  transition:background .4s,backdrop-filter .4s;
+}
+nav.scrolled{background:rgba(6,6,8,.75);backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+
+.logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.55rem;font-weight:600;letter-spacing:.08em;
+  color:var(--white);text-decoration:none;
+}
+.logo em{color:var(--gold);font-style:normal}
+
+.nav-links{display:flex;gap:2.8rem;list-style:none}
+.nav-links a{
+  font-size:.78rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--smoke);text-decoration:none;transition:color .2s;
+}
+.nav-links a:hover{color:var(--gold)}
+
+.nav-cta{
+  font-family:'Outfit',sans-serif;font-size:.78rem;font-weight:500;
+  letter-spacing:.14em;text-transform:uppercase;
+  color:var(--void);background:var(--gold);
+  border:none;padding:.6rem 1.6rem;
+  cursor:none;transition:background .2s,transform .2s;
+}
+.nav-cta:hover{background:var(--gold2);transform:translateY(-1px)}
+
+/* ── HERO ── */
+#hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+  padding:10rem 6vw 6rem;position:relative;z-index:10;
+}
+
+.hero-pre{
+  display:flex;align-items:center;gap:1rem;
+  font-size:.72rem;font-weight:500;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:2.5rem;opacity:0;
+  animation:fadeUp .9s .3s forwards;
+}
+.hero-pre::before,.hero-pre::after{content:'';height:1px;width:40px;background:var(--gold);opacity:.4}
+
+h1{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(3.2rem,8vw,7.5rem);
+  font-weight:300;line-height:1;letter-spacing:-.01em;
+  color:var(--white);max-width:14ch;
+  opacity:0;animation:fadeUp .9s .5s forwards;
+}
+h1 .italic{font-style:italic;color:var(--gold)}
+h1 .light{font-weight:300;opacity:.55}
+
+.hero-body{
+  font-size:1rem;font-weight:300;line-height:1.8;
+  max-width:46ch;margin:2.2rem auto 0;
+  color:var(--smoke);opacity:0;animation:fadeUp .9s .7s forwards;
+}
+
+.hero-actions{
+  display:flex;align-items:center;gap:2rem;margin-top:3.2rem;
+  flex-wrap:wrap;justify-content:center;
+  opacity:0;animation:fadeUp .9s .9s forwards;
+}
+
+.btn-gold{
+  font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:500;
+  letter-spacing:.14em;text-transform:uppercase;
+  background:var(--gold);color:var(--void);
+  border:none;padding:.9rem 2.4rem;
+  cursor:none;transition:background .2s,transform .2s,box-shadow .2s;
+  box-shadow:0 0 0 rgba(201,168,76,0);
+}
+.btn-gold:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 8px 40px rgba(201,168,76,.25)}
+
+.btn-outline{
+  font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:500;
+  letter-spacing:.14em;text-transform:uppercase;
+  background:transparent;color:var(--plat);
+  border:1px solid rgba(210,212,224,.2);padding:.9rem 2.4rem;
+  cursor:none;transition:border-color .2s,color .2s;
+}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ── MARQUEE ── */
+.marquee-wrap{
+  position:relative;z-index:10;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  padding:.9rem 0;overflow:hidden;background:rgba(201,168,76,.03);
+}
+.marquee-track{
+  display:flex;gap:3rem;width:max-content;
+  animation:marquee 28s linear infinite;
+}
+.marquee-track span{
+  font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--gold);white-space:nowrap;opacity:.7;
+}
+.marquee-track .dot{color:var(--gold2);opacity:1}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ── SECTION BASE ── */
+.section{position:relative;z-index:10;padding:8rem 6vw}
+
+.sec-label{
+  font-size:.7rem;font-weight:500;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:1.2rem;
+}
+.sec-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2.2rem,4.5vw,3.8rem);
+  font-weight:300;line-height:1.1;letter-spacing:-.01em;
+  color:var(--white);
+}
+.sec-title em{font-style:italic;color:var(--gold)}
+
+/* ── SERVICES ── */
+#services .grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:1px;margin-top:5rem;
+  border:1px solid var(--line);
+}
+.svc{
+  padding:2.8rem 2.4rem;border-right:1px solid var(--line);
+  background:var(--surface);
+  transition:background .3s;position:relative;overflow:hidden;
+}
+.svc::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--gold),var(--gold2));
+  transform:scaleX(0);transform-origin:left;transition:transform .4s ease;
+}
+.svc:hover{background:var(--panel)}
+.svc:hover::after{transform:scaleX(1)}
+.svc:last-child{border-right:none}
+
+.svc-num{
+  font-family:'Cormorant Garamond',serif;font-size:3rem;font-weight:300;
+  color:var(--gold);opacity:.18;line-height:1;margin-bottom:1.4rem;
+}
+.svc h3{
+  font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:400;
+  color:var(--white);margin-bottom:.8rem;letter-spacing:.02em;
+}
+.svc p{font-size:.88rem;line-height:1.75;color:var(--smoke)}
+
+/* ── WORKS ── */
+#works{background:var(--deep)}
+.works-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:1.5rem;margin-top:4rem;
+}
+.work-item{
+  position:relative;overflow:hidden;background:var(--surface);
+  border:1px solid var(--line);cursor:none;
+  aspect-ratio:16/10;display:flex;align-items:flex-end;
+}
+.work-item:first-child{grid-row:span 2;aspect-ratio:auto}
+.work-bg{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:5rem;opacity:.07;transition:opacity .4s,transform .5s;
+}
+.work-item:hover .work-bg{opacity:.14;transform:scale(1.08)}
+.work-info{
+  position:relative;z-index:2;padding:2rem;
+  background:linear-gradient(0deg,rgba(6,6,8,.9) 0%,transparent 100%);
+  width:100%;
+}
+.work-cat{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:.4rem}
+.work-name{
+  font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:400;
+  color:var(--white);
+}
+.work-arrow{
+  position:absolute;top:1.5rem;right:1.5rem;
+  width:36px;height:36px;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--gold);font-size:1rem;
+  transition:background .2s,transform .2s;
+}
+.work-item:hover .work-arrow{background:var(--gold);color:var(--void);transform:rotate(45deg)}
+
+/* ── PROCESS ── */
+#process{background:var(--void)}
+.process-steps{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:0;margin-top:5rem;
+  border-top:1px solid var(--line);
+}
+.p-step{
+  padding:3rem 2rem 3rem 0;
+  border-right:1px solid var(--line);
+}
+.p-step:last-child{border-right:none}
+.p-step-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:4rem;font-weight:300;line-height:1;
+  color:var(--gold);opacity:.2;margin-bottom:1.5rem;
+}
+.p-step h3{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.3rem;font-weight:400;color:var(--white);
+  margin-bottom:.7rem;
+}
+.p-step p{font-size:.85rem;line-height:1.75;color:var(--smoke)}
+
+/* ── CONTACT ── */
+#contact{
+  background:var(--surface);
+  border-top:1px solid var(--line);
+}
+.contact-inner{
+  display:grid;grid-template-columns:1fr 1fr;gap:6rem;
+  align-items:start;
+}
+.contact-form{display:flex;flex-direction:column;gap:1.2rem;margin-top:3rem}
+.field{display:flex;flex-direction:column;gap:.5rem}
+.field label{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.field input,.field textarea,.field select{
+  background:var(--panel);border:1px solid var(--line);
+  color:var(--white);font-family:'Outfit',sans-serif;font-size:.9rem;
+  padding:.85rem 1rem;outline:none;
+  transition:border-color .2s;
+}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--gold)}
+.field textarea{resize:vertical;min-height:110px}
+.field select option{background:var(--panel)}
+
+.contact-meta{padding-top:1rem}
+.contact-meta h3{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.2rem;font-weight:300;color:var(--white);
+  line-height:1.2;margin-bottom:2rem;
+}
+.contact-meta h3 em{font-style:italic;color:var(--gold)}
+.contact-detail{
+  display:flex;flex-direction:column;gap:1.4rem;margin-bottom:3rem;
+}
+.c-item{display:flex;flex-direction:column;gap:.2rem}
+.c-item span:first-child{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.c-item a,.c-item span:last-child{font-size:1rem;color:var(--plat);text-decoration:none;transition:color .2s}
+.c-item a:hover{color:var(--gold)}
+
+/* ── FOOTER ── */
+footer{
+  z-index:10;position:relative;
+  border-top:1px solid var(--line);
+  padding:2rem 6vw;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;
+}
+footer span{font-size:.75rem;color:var(--smoke);letter-spacing:.06em}
+.footer-logo{
+  font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:600;
+  letter-spacing:.08em;color:var(--white);
+}
+.footer-logo em{color:var(--gold);font-style:normal}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(24px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+@media(max-width:768px){
+  .nav-links{display:none}
+  .works-grid{grid-template-columns:1fr}
+  .work-item:first-child{grid-row:auto}
+  .contact-inner{grid-template-columns:1fr;gap:3rem}
+  .p-step{border-right:none;border-bottom:1px solid var(--line);padding:2rem 0}
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="bg"></canvas>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="logo">Luminary<em>.</em></a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#works">Works</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Start a Project</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-pre">Bespoke Digital Studio</div>
+  <h1>We craft <span class="italic">digital</span><br><span class="light">worlds</span> for<br>bold <span class="italic">brands</span></h1>
+  <p class="hero-body">From luxury fashion to fintech startups — we design and build websites that make your brand impossible to ignore.</p>
+  <div class="hero-actions">
+    <button class="btn-gold" onclick="document.getElementById('works').scrollIntoView({behavior:'smooth'})">View Our Work</button>
+    <button class="btn-outline" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Let's Talk →</button>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span>Brand Identity</span><span class="dot">✦</span>
+    <span>3D Websites</span><span class="dot">✦</span>
+    <span>Web Applications</span><span class="dot">✦</span>
+    <span>Motion Design</span><span class="dot">✦</span>
+    <span>E-Commerce</span><span class="dot">✦</span>
+    <span>UI / UX Design</span><span class="dot">✦</span>
+    <span>Landing Pages</span><span class="dot">✦</span>
+    <span>Custom CMS</span><span class="dot">✦</span>
+    <!-- duplicate for seamless loop -->
+    <span>Brand Identity</span><span class="dot">✦</span>
+    <span>3D Websites</span><span class="dot">✦</span>
+    <span>Web Applications</span><span class="dot">✦</span>
+    <span>Motion Design</span><span class="dot">✦</span>
+    <span>E-Commerce</span><span class="dot">✦</span>
+    <span>UI / UX Design</span><span class="dot">✦</span>
+    <span>Landing Pages</span><span class="dot">✦</span>
+    <span>Custom CMS</span><span class="dot">✦</span>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services" class="section">
+  <div class="reveal"><div class="sec-label">What We Do</div></div>
+  <div class="reveal"><div class="sec-title">Crafted for<br><em>exceptional</em> brands</div></div>
+  <div class="grid reveal">
+    <div class="svc"><div class="svc-num">01</div><h3>3D & Immersive Websites</h3><p>WebGL-powered experiences with real-time 3D objects, particle systems, and cinematic animations that leave visitors speechless.</p></div>
+    <div class="svc"><div class="svc-num">02</div><h3>Brand Identity & Design</h3><p>Logo systems, typography, color language, and the complete visual identity your brand needs to own its space.</p></div>
+    <div class="svc"><div class="svc-num">03</div><h3>E-Commerce Stores</h3><p>High-converting Shopify and custom stores with luxury UX, seamless checkout, and product experiences that sell.</p></div>
+    <div class="svc"><div class="svc-num">04</div><h3>Web Applications</h3><p>React & Next.js applications — dashboards, SaaS products, portals — built fast, scaled smart.</p></div>
+  </div>
+</section>
+
+<!-- WORKS -->
+<section id="works" class="section">
+  <div class="reveal"><div class="sec-label">Selected Work</div></div>
+  <div class="reveal"><div class="sec-title">Projects we're<br><em>proud</em> of</div></div>
+  <div class="works-grid reveal">
+    <div class="work-item">
+      <div class="work-bg">◈</div>
+      <div class="work-arrow">↗</div>
+      <div class="work-info">
+        <div class="work-cat">Fashion / E-Commerce</div>
+        <div class="work-name">Noir Atelier</div>
+      </div>
+    </div>
+    <div class="work-item">
+      <div class="work-bg">⬡</div>
+      <div class="work-arrow">↗</div>
+      <div class="work-info">
+        <div class="work-cat">Fintech / SaaS</div>
+        <div class="work-name">Vault Finance</div>
+      </div>
+    </div>
+    <div class="work-item">
+      <div class="work-bg">✦</div>
+      <div class="work-arrow">↗</div>
+      <div class="work-info">
+        <div class="work-cat">Real Estate / Luxury</div>
+        <div class="work-name">Prestige Homes</div>
+      </div>
+    </div>
+    <div class="work-item">
+      <div class="work-bg">◉</div>
+      <div class="work-arrow">↗</div>
+      <div class="work-info">
+        <div class="work-cat">Restaurant / Brand</div>
+        <div class="work-name">Ember & Oak</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process" class="section">
+  <div class="reveal"><div class="sec-label">How We Work</div></div>
+  <div class="reveal"><div class="sec-title">A process built<br>for <em>clarity</em></div></div>
+  <div class="process-steps">
+    <div class="p-step reveal">
+      <div class="p-step-num">I</div>
+      <h3>Discovery</h3>
+      <p>We start by understanding your brand, your audience, and what success looks like for you. No templates, no assumptions.</p>
+    </div>
+    <div class="p-step reveal">
+      <div class="p-step-num">II</div>
+      <h3>Design Direction</h3>
+      <p>Moodboards, wireframes, and the full visual language — presented and approved before a single line of code is written.</p>
+    </div>
+    <div class="p-step reveal">
+      <div class="p-step-num">III</div>
+      <h3>Build & Refine</h3>
+      <p>We develop in live sprints, share previews weekly, and iterate together until it's exactly right.</p>
+    </div>
+    <div class="p-step reveal">
+      <div class="p-step-num">IV</div>
+      <h3>Launch & Beyond</h3>
+      <p>Deployment, speed optimisation, and post-launch support. We stay until you're confident the site is running perfectly.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="section">
+  <div class="contact-inner">
+    <div>
+      <div class="reveal"><div class="sec-label">Get In Touch</div></div>
+      <div class="contact-meta reveal">
+        <h3>Every great website<br>starts with a<br><em>conversation</em></h3>
+        <div class="contact-detail">
+          <div class="c-item">
+            <span>Email</span>
+            <a href="mailto:luminarystudio.official@gmail.com">luminarystudio.official@gmail.com</a>
+          </div>
+          <div class="c-item">
+            <span>WhatsApp</span>
+            <a href="https://wa.me/919712916791">+91 97129 16791</a>
+          </div>
+          <div class="c-item">
+            <span>Response Time</span>
+            <span>Within 24 hours</span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="contact-form reveal">
+        <div class="field">
+          <label>Your Name</label>
+          <input type="text" placeholder="e.g. Rahul Sharma"/>
+        </div>
+        <div class="field">
+          <label>Email Address</label>
+          <input type="email" placeholder="rahul@company.com"/>
+        </div>
+        <div class="field">
+          <label>Project Type</label>
+          <select>
+            <option value="">Select a service...</option>
+            <option>3D / Immersive Website</option>
+            <option>Brand Identity</option>
+            <option>E-Commerce Store</option>
+            <option>Web Application</option>
+            <option>Landing Page</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Tell us about your project</label>
+          <textarea placeholder="Describe your brand, what you need, and your timeline..."></textarea>
+        </div>
+        <button class="btn-gold" style="align-self:flex-start;margin-top:.4rem">Send Message →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">Luminary<em>.</em></span>
+  <span>© 2026 Luminary Studio. All rights reserved.</span>
+  <span>luminarystudio.official@gmail.com</span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ── CURSOR ── */
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let cx=0,cy=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{cx=e.clientX;cy=e.clientY});
+(function animCursor(){
+  cur.style.left=(cx-5)+'px'; cur.style.top=(cy-5)+'px';
+  rx+=(cx-rx)*.12; ry+=(cy-ry)*.12;
+  ring.style.left=(rx-18)+'px'; ring.style.top=(ry-18)+'px';
+  requestAnimationFrame(animCursor);
+})();
+
+/* ── SCROLL REVEAL ── */
+const reveals=document.querySelectorAll('.reveal');
+const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')})},{threshold:.12});
+reveals.forEach(r=>obs.observe(r));
+
+/* ── NAV SCROLL ── */
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>60);
+});
+
+/* ── THREE.JS 3D BACKGROUND ── */
+(function(){
+  const canvas=document.getElementById('bg');
+  const R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  R.setPixelRatio(Math.min(devicePixelRatio,2));
+  R.setSize(innerWidth,innerHeight);
+  R.setClearColor(0x000000,0);
+
+  const scene=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,0.1,100);
+  cam.position.z=7;
+
+  /* Lights */
+  scene.add(new THREE.AmbientLight(0x0c0c10,3));
+  const gl1=new THREE.PointLight(0xc9a84c,8,20); gl1.position.set(5,5,4); scene.add(gl1);
+  const gl2=new THREE.PointLight(0xe8cc7a,4,16); gl2.position.set(-4,2,3); scene.add(gl2);
+  const gl3=new THREE.PointLight(0xffffff,2,12); gl3.position.set(0,-4,2); scene.add(gl3);
+
+  /* Materials */
+  const matGold=new THREE.MeshStandardMaterial({color:0xc9a84c,metalness:.92,roughness:.08});
+  const matGold2=new THREE.MeshStandardMaterial({color:0xe8cc7a,metalness:.85,roughness:.15});
+  const matWire=new THREE.MeshStandardMaterial({color:0xc9a84c,wireframe:true,transparent:true,opacity:.1});
+  const matPlat=new THREE.MeshStandardMaterial({color:0xd0d4e0,metalness:.75,roughness:.2});
+
+  /* Meshes */
+  const ico=new THREE.Mesh(new THREE.IcosahedronGeometry(1,0),matGold);
+  ico.position.set(-3.5,1.2,-1);
+
+  const torus=new THREE.Mesh(new THREE.TorusGeometry(.65,.18,24,72),matGold2);
+  torus.position.set(3.5,-1.3,-1.5);
+
+  const octa=new THREE.Mesh(new THREE.OctahedronGeometry(.8,0),matPlat);
+  octa.position.set(1.8,2.5,-3);
+
+  const bigWire=new THREE.Mesh(new THREE.IcosahedronGeometry(2.6,1),matWire);
+  bigWire.position.set(-.5,-1,-4);
+
+  const torus2=new THREE.Mesh(new THREE.TorusGeometry(1.1,.05,12,90),matWire);
+  torus2.rotation.x=Math.PI/3;
+  torus2.position.set(3,2,-5);
+
+  scene.add(ico,torus,octa,bigWire,torus2);
+
+  /* Gold dust particles */
+  const N=900;
+  const pos=new Float32Array(N*3);
+  for(let i=0;i<N;i++){
+    pos[i*3]=(Math.random()-.5)*26;
+    pos[i*3+1]=(Math.random()-.5)*26;
+    pos[i*3+2]=(Math.random()-.5)*18-5;
+  }
+  const pgeo=new THREE.BufferGeometry();
+  pgeo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const pts=new THREE.Points(pgeo,new THREE.PointsMaterial({color:0xc9a84c,size:.04,transparent:true,opacity:.45}));
+  scene.add(pts);
+
+  /* Mouse parallax */
+  let mx=0,my=0;
+  window.addEventListener('mousemove',e=>{
+    mx=(e.clientX/innerWidth-.5)*2;
+    my=(e.clientY/innerHeight-.5)*2;
+  });
+
+  window.addEventListener('resize',()=>{
+    cam.aspect=innerWidth/innerHeight;
+    cam.updateProjectionMatrix();
+    R.setSize(innerWidth,innerHeight);
+  });
+
+  let t=0;
+  (function animate(){
+    requestAnimationFrame(animate);
+    t+=.007;
+
+    ico.rotation.x+=.005; ico.rotation.y+=.008;
+    ico.position.y=1.2+Math.sin(t*.8)*.35;
+
+    torus.rotation.x+=.007; torus.rotation.z+=.005;
+    torus.position.y=-1.3+Math.cos(t*.9)*.28;
+
+    octa.rotation.y+=.01; octa.rotation.x+=.006;
+    octa.position.x=1.8+Math.sin(t*1.1)*.18;
+
+    bigWire.rotation.y+=.002; bigWire.rotation.z+=.001;
+    torus2.rotation.z+=.004; torus2.rotation.y+=.003;
+
+    pts.rotation.y+=.0006;
+
+    cam.position.x+=(mx*.4-cam.position.x)*.04;
+    cam.position.y+=(-my*.25-cam.position.y)*.04;
+    cam.lookAt(scene.position);
+
+    R.render(scene,cam);
+  })();
+})();
+</script>
+</body>
+</html>
